@@ -9,6 +9,8 @@ Voice (F5-TTS) runs on the AWS GPU worker; visuals + assembly are local
     python3 launch.py run    # up + wait
 """
 
+import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -27,6 +29,7 @@ BUCKET = "nscale-modules-641315376775-us-east-1"
 PREFIX = "custody-recon-video"
 REGION = "us-east-1"
 N_SEGMENTS = 10
+ONLY = int(os.environ["ONLY"]) if os.environ.get("ONLY") else None  # re-voice one segment
 
 
 def _userdata() -> str:
@@ -65,7 +68,15 @@ def up() -> str:
     # Clear any prior run's wavs so the poller can't grab stale output (race fix).
     for k in range(N_SEGMENTS):
         s3.delete_object(Bucket=BUCKET, Key=f"{PREFIX}/audio/seg_{k:02d}.wav")
-    s3.upload_file(str(A / "script.json"), BUCKET, f"{PREFIX}/inputs/script.json")
+    if ONLY is not None:
+        one = json.loads((A / "script.json").read_text())
+        one["segments"] = [one["segments"][ONLY]]
+        tmp = A / "script_only.json"
+        tmp.write_text(json.dumps(one))
+        s3.delete_object(Bucket=BUCKET, Key=f"{PREFIX}/audio/seg_00.wav")
+        s3.upload_file(str(tmp), BUCKET, f"{PREFIX}/inputs/script.json")
+    else:
+        s3.upload_file(str(A / "script.json"), BUCKET, f"{PREFIX}/inputs/script.json")
     s3.upload_file(str(HERE / "make_audio_worker.py"), BUCKET, f"{PREFIX}/inputs/make_audio_worker.py")
     if (HERE / "expert_clean.wav").exists():
         s3.upload_file(str(HERE / "expert_clean.wav"), BUCKET, f"{PREFIX}/inputs/expert_clean.wav")
@@ -97,6 +108,17 @@ def wait() -> int:
     s3 = boto3.client("s3", region_name=REGION)
     audio = HERE / "audio"
     audio.mkdir(exist_ok=True)
+    if ONLY is not None:
+        key = f"{PREFIX}/audio/seg_00.wav"
+        for i in range(60):
+            try:
+                s3.head_object(Bucket=BUCKET, Key=key)
+                s3.download_file(BUCKET, key, str(audio / f"seg_{ONLY:02d}.wav"))
+                print(f"\n  ✅ re-voiced segment {ONLY} -> seg_{ONLY:02d}.wav")
+                return 0
+            except ClientError:
+                time.sleep(30)
+        print("\n  timed out"); return 1
     last = f"{PREFIX}/audio/seg_{N_SEGMENTS - 1:02d}.wav"
     print(f"polling for {N_SEGMENTS} narration wavs (boot ~3m, TTS ~6-10m)…")
     for i in range(80):

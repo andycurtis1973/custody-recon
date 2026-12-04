@@ -209,6 +209,10 @@
         {
           "speaker": "expert",
           "text": "But the pattern holds: most of your generative A.I. project is a join."
+        },
+        {
+          "speaker": "expert",
+          "text": "The code, the data generator, and every result are open source on GitHub."
         }
       ]
     }

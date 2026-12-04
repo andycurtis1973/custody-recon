@@ -303,7 +303,11 @@ def s9_close():
         cx = 220 + i * 280
         T(d, (cx, 420), b, font("bold", 52), SKY if i != 3 else PINK, "mm")
         T(d, (cx, 470), s, font("reg", 22), MUT, "mm")
-    T(d, (W / 2, 590), "Synthetic data: fictional custodians, funds and securities. Real statements are messier.",
+    url = "github.com/andycurtis1973/custody-recon"
+    uw = d.textlength(url, font=font("mono", 26))
+    d.rounded_rectangle([(W - uw) / 2 - 28, 546, (W + uw) / 2 + 28, 598], radius=12, fill=CARD, outline=SKY, width=2)
+    T(d, (W / 2, 572), url, font("mono", 26), SKY, "mm")
+    T(d, (W / 2, 650), "Synthetic data: fictional custodians, funds and securities. Real statements are messier.",
       font("reg", 21), DIM, "mm")
     return img
 
@@ -357,7 +361,8 @@ SEGMENTS = [
         "So the lesson is simple. Data first, model last.",
         "Get your data into storage and Duck D B, let sequel clear what it can, and send the model only what actually needs reasoning.",
         "This demo used synthetic data with fictional custodians and funds, and real statements are messier.",
-        "But the pattern holds: most of your generative A.I. project is a join."]},
+        "But the pattern holds: most of your generative A.I. project is a join.",
+        "The code, the data generator, and every result are open source on GitHub."]},
 ]
 
 if __name__ == "__main__":
