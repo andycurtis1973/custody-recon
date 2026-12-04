@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Custody Recon Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an operations break report, graphics-desk precise
+   IDEA the month-end reconciliation report a custody ops desk signs off
+   PICTURE one shared axis: 2,640 statement lines flowing SQL -> Ergo -> a person, as a waterfall of strips
+   COLOUR deep sea ground, sky for SQL, signal pink for the AI, white ink
+   TYPE Hanken Grotesk 300 very large + Hanken Grotesk; JetBrains Mono for statement text
+   LAYOUT title and figures across the top, three strips beneath on one axis; phone stacks figures 2-up */
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0d2d4d;--panel:#10355a;--rule:#1f4a74;--ink:#ffffff;--mut:#a9c3dc;--dim:#7d9bb9;--sky:#8fd3ff;--pink:#ff5c8a;--ok:#8fd3ff;--sans:"Hanken Grotesk",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.alt{background:var(--bg2)}
+h1{font-weight:300;font-size:clamp(32px,4.6vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance;max-width:22ch}
+h2{font-weight:500;font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.01em;margin:0 0 8px;text-wrap:balance}
+p{margin:0 0 12px}
+.lede{color:var(--mut);font-size:17px;max-width:68ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:26px 0 30px}
+.fig1{background:var(--bg);padding:14px 16px}
+.fig1 b{display:block;font-weight:300;font-size:clamp(28px,3.2vw,40px);line-height:1.1;white-space:nowrap}
+.fig1 span{color:var(--mut);font-size:14px}
+.fig1.pk b{color:var(--pink)}
+.fig1.sk b{color:var(--sky)}
+.axis{position:relative}
+.strip{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:14px;align-items:center;margin:10px 0}
+.strip .nm{font-size:15px;line-height:1.25}
+.strip .nm small{display:block;color:var(--mut);font-size:13px}
+.track{position:relative;height:56px;border-left:1px solid var(--rule)}
+.strip.s1 .track{height:84px}
+.seg{position:absolute;top:0;bottom:0;display:flex;align-items:flex-end;padding:0 0 6px 8px;font-size:13px;color:#0a2540;font-weight:600;overflow:hidden;white-space:nowrap;border-right:2px solid var(--bg)}
+.seg.sql{background:var(--sky)}
+.seg.sql.t2{background:#b9e4ff}.seg.sql.t3{background:#6cbcef}.seg.sql.t4{background:#4aa3dd}
+.seg.ai{background:var(--pink);color:#2a0612}
+.seg.ai.flag{background:#ffa3bd}
+.seg.hu{background:var(--ink)}
+.out{position:absolute;top:50%;transform:translateY(-50%);font-size:14px;line-height:1.25;color:var(--ink);text-align:right;max-width:calc(86% - 10px)}
+.ticks{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:14px}
+.ticks div{position:relative;height:22px;border-top:1px solid var(--rule)}
+.ticks i{position:absolute;top:4px;font-style:normal;font-size:13px;color:var(--dim);transform:translateX(-50%)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mut);font-size:14px;margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.queue{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;margin-top:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+.chip{font:500 14px var(--sans);color:var(--mut);background:transparent;border:1px solid var(--rule);border-radius:22px;padding:0 14px;min-height:40px;cursor:pointer}
+.chip:hover{color:var(--ink);border-color:var(--sky)}
+.chip[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:#0a2540}
+.chip:focus-visible,.row:focus-visible,.pg:focus-visible,#q:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+#q{width:100%;font:16px var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;min-height:44px}
+.list{border-top:1px solid var(--rule)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);color:var(--ink);padding:10px 8px;cursor:pointer;font:inherit}
+.row:hover{background:var(--panel)}
+.row[aria-current=true]{background:var(--panel);box-shadow:inset 3px 0 0 var(--pink)}
+.row .n{font-family:var(--mono);font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;grid-column:1/-1}
+.row .t{font-size:14px}
+.row .a{font-size:14px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:var(--mut);font-size:14px}
+.pg{font:500 14px var(--sans);color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:8px;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer}
+.pg:disabled{opacity:.4;cursor:default}
+.det{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:20px;align-self:start;position:sticky;top:16px}
+.lbl{font-size:13px;color:var(--mut);margin:14px 0 6px}
+.lbl:first-child{margin-top:0}
+.stmt{font-family:var(--mono);font-size:13.5px;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:12px;overflow-wrap:anywhere}
+.stmt .amt{display:block;font-family:var(--sans);font-size:22px;font-weight:500;margin-bottom:4px}
+.ent{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;background:var(--bg);border:1px solid var(--rule);border-left:3px solid var(--sky);border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+.ent .x{color:var(--mut);font-size:13px}
+.ent .m{font-weight:500;white-space:nowrap;text-align:right}
+.diff{font-size:14px;color:var(--mut)}
+.why{font-size:16px;line-height:1.5;border-left:3px solid var(--pink);padding-left:12px}
+.verdict{display:inline-block;font-size:14px;font-weight:600;border-radius:6px;padding:3px 10px;margin-right:8px}
+.verdict.ok{background:var(--sky);color:#0a2540}
+.verdict.no{background:var(--ink);color:#0a2540}
+.meta{color:var(--mut);font-size:14px;margin-top:10px}
+.bars .br{display:grid;grid-template-columns:11em minmax(0,1fr) 5.5em;gap:12px;align-items:center;margin:10px 0}
+.bars .br .bk{height:30px;background:var(--bg);border:1px solid var(--rule)}
+.bars .br .bk i{display:block;height:100%;background:var(--c,var(--sky))}
+.bars .br .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:500}
+.bars .br .k{font-size:15px;line-height:1.2}
+.bars .br .k small{display:block;color:var(--mut);font-size:13px}
+.big{font-weight:300;font-size:clamp(40px,6vw,72px);line-height:1;color:var(--pink)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;color:var(--mut);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--rule)}
+td{padding:10px;border-bottom:1px solid var(--rule);vertical-align:middle}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.win td{background:var(--panel)}
+.acc{display:grid;grid-template-columns:minmax(4em,1fr) 3.5em;gap:8px;align-items:center}
+.acc i{display:block;height:10px;background:var(--sky)}
+.bad{color:var(--pink);font-weight:600}
+pre{font-family:var(--mono);font-size:13.5px;line-height:1.6;background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:16px;margin:0;overflow-x:auto;color:var(--mut)}
+pre b{color:var(--sky);font-weight:500}
+ul.plain{margin:0;padding-left:1.1em}
+ul.plain li{margin:6px 0}
+.note{color:var(--dim);font-size:14px}
+footer{color:var(--mut);font-size:14px}
+@media(max-width:900px){.queue{grid-template-columns:minmax(0,1fr)}.det{position:static}}
+@media(max-width:720px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.strip,.ticks{grid-template-columns:minmax(0,1fr);gap:4px}.ticks>span{display:none}.bars .br{grid-template-columns:minmax(0,1fr) 5em}.bars .br .k{grid-column:1/-1}table{font-size:13px}th,td{padding:7px 5px}.hide-s{display:none}}
+@media(prefers-reduced-motion:no-preference){.seg{animation:grow .9s ease-out both}@keyframes grow{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="in">
+  <h1>SQL cleared 89% of the month for nothing. Ergo cleared the rest for $1.26.</h1>
+  <p class="lede">One month of custodian cash statements reconciled against the books. The data sits in S3 Tables, DuckDB matches the easy majority with four SQL rules, and Amazon Ergo on Bedrock reasons through only what's left. Every answer is graded against a known answer key.</p>
+  <div class="figs" id="figs"></div>
+  <div class="axis" id="flow" aria-label="How the month's statement lines were resolved"></div>
+  <div class="legend">
+   <span style="--c:var(--sky)">SQL rule tiers</span>
+   <span style="--c:var(--pink)">Ergo matched</span>
+   <span style="--c:#ffa3bd">Ergo flagged as unbooked</span>
+   <span style="--c:var(--ink)">Left for a person</span>
+  </div>
+ </div>
+</header>
+
+<section class="band alt" id="queue">
+ <div class="in">
+  <h2>The review queue: what Ergo decided, and why</h2>
+  <p class="lede">The 302 statement lines the rules couldn't match. Each one went to Ergo with the open ledger entries for that account and nearby dates. Pick a line to see its reasoning.</p>
+  <div class="chips" id="chips" role="group" aria-label="Filter by break type"></div>
+  <div class="queue">
+   <div>
+    <label class="lbl" for="q" style="display:block;margin-top:0">Search narrative, reference or amount</label>
+    <input id="q" type="search" placeholder="e.g. WHT, PARTIAL, TRD-70389" autocomplete="off">
+    <div class="list" id="list" style="margin-top:12px"></div>
+    <div class="pager"><button class="pg" id="prev" type="button" aria-label="Previous page">Prev</button><span id="pinfo"></span><button class="pg" id="next" type="button" aria-label="Next page">Next</button></div>
+   </div>
+   <div class="det" id="det" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="cost">
+ <div class="in grid2">
+  <div>
+   <h2>Same answers, a ninth of the bill</h2>
+   <p class="lede">The alternative is to send every statement line to the model. On 100 easy lines Ergo was just as accurate (100 of 100), so the gain isn't accuracy. It's that SQL gets those answers for $0, in milliseconds, and in a form an auditor can read.</p>
+   <div class="bars" id="costbars"></div>
+   <p class="note" id="costnote"></p>
+  </div>
+  <div>
+   <h2>At custodian volume</h2>
+   <p class="lede">The same measured cost per line, projected to 1 million statement lines a day over 252 business days.</p>
+   <div class="bars" id="yearbars"></div>
+   <p class="note">The ratio is set by the share of lines SQL clears (88.6% here). Ergo's batch and flex tiers are listed at the same token price, so batching doesn't change it.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="models">
+ <div class="in">
+  <h2>Why Ergo: on the hard lines, reasoning is what you pay for</h2>
+  <p class="lede">The same 302 lines, prompt and candidates sent to each model on Bedrock. A wrong match is the costly error, because it hides a real break.</p>
+  <div class="scroll"><table id="bake"><thead><tr><th>Model</th><th>Correct</th><th class="r">Wrong matches</th><th class="r hide-s">To a person</th><th class="r">Cost, 302 lines</th><th class="r hide-s">Median latency</th></tr></thead><tbody></tbody></table></div>
+  <p class="note" style="margin-top:10px">Nova 2 Lite with low reasoning ties Ergo on quality and is cheaper. Ergo answers about twice as fast. Ergo's cost here includes prompt-cache hits from an earlier run. Expect about $1.18 when every line is new.</p>
+ </div>
+</section>
+
+<section class="band" id="how">
+ <div class="in grid2">
+  <div>
+   <h2>The matching engine is four WHERE clauses</h2>
+   <p class="lede">Strictest first. Each tier only sees what earlier tiers left, and a match counts only when it's unambiguous on both sides.</p>
+<pre><b>T1</b> same account, reference, amount and value date
+<b>T2</b> same reference; amount within 1.00; date within 3 days
+<b>T3</b> same account, amount and value date; one candidate each side
+<b>T4</b> same amount; date within 3 days; one candidate each side
+
+<b>guard</b> never match on amount alone when both sides carry
+      references that are more than 2 edits apart</pre>
+   <p style="margin-top:14px">The guard is there because SQL made exactly one mistake on the first run. It paired a $200,000 partial payment from one pension fund with a $200,000 subscription from a different investor, even though the references disagreed. Round amounts collide. With the guard: 0 wrong.</p>
+  </div>
+  <div>
+   <h2>What it took</h2>
+   <ul class="plain">
+    <li><b>3 AWS services:</b> S3 Tables (Iceberg), S3 Vectors, Bedrock. No servers. DuckDB runs inside the Python process.</li>
+    <li><b>1 copy of the data</b>, in an open table format. No ETL into a warehouse, no vector database to keep in sync.</li>
+    <li id="loadtime"></li>
+    <li><b>Every decision is an event.</b> SQL matches, Ergo proposals and reviewer verdicts are appended to an Iceberg table, so "how often is the AI wrong?" is one query.</li>
+    <li><b>About 690 lines of Python</b> from load to scorecard.</li>
+   </ul>
+   <h2 style="margin-top:26px">Caveats</h2>
+   <ul class="plain">
+    <li>The data is synthetic. Real custodian statements are messier, so expect a lower AI hit rate.</li>
+    <li>The reviewer is simulated with the answer key. In production it's a person in this queue.</li>
+    <li>Serverless warehouses and vector stores now scale to zero, so at this size the infrastructure saving is cents. The real saving is the model bill.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<footer class="band alt">
+ <div class="in">
+  <p>All data is synthetic: custodians, brokers, funds, investors and securities are fictional. November 2026, 8 funds at 3 custodians. Prices from the AWS Price List API, us-east-1, 3 December 2026.</p>
+ </div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n0=x=>Number(x).toLocaleString('en-US');
+const money=(x,c='')=>(x<0?'-':'')+(c?c+' ':'')+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const usd=x=>'$'+(x>=1000?Math.round(x).toLocaleString('en-US'):x.toFixed(2));
+const TYPE={fees_netted:'Fees netted',withholding_tax:'Withholding tax',partial_settlement:'Partial settlement',rounding:'Rounding',exact_match:'Exact match',unbooked_cash_item:'Unbooked cash item',batched_payment:'Batched payment',reference_mismatch:'Reference mismatch',late_settlement:'Late settlement',other:'Other',none:'No answer'};
+const MODEL={'nova-micro':'Nova Micro','nova-lite':'Nova Lite','nova-2-lite':'Nova 2 Lite','nova-pro':'Nova Pro','nova-2-lite-reasoning':'Nova 2 Lite, low reasoning','ergo':'Amazon Ergo 1.0'};
+
+function render(D,Q){
+ const m=D.month,c=D.cost,t=D.tiers;
+ const total=c.cost_usd_billed+D.vectors_cost;
+ $('#figs').innerHTML=[
+  ['',n0(m.statement_lines),'statement lines in November'],
+  ['sk',(100*m.sql_auto_matched/m.statement_lines).toFixed(1)+'%',`matched by SQL in ${D.timings.sql_match_ms} ms`],
+  ['pk',n0(m.sent_to_ai),'sent to Ergo, '+usd(c.cost_usd_billed)],
+  ['',String(D.quality.wrong_matches+0),'wrong matches'],
+  ['',String(m.left_for_humans),'left for a person']
+ ].map(([k,b,s])=>`<div class="fig1 ${k}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+
+ const N=m.statement_lines, pct=x=>100*x/N;
+ const tiers=[['t1','Same ref',t.T1_ref_exact],['t2','Ref + tolerance',t.T2_ref_tolerance],['t3','Amount + date',t.T3_amount_date],['t4','',t.T4_amount_window]];
+ let x=0;
+ const sqlSegs=tiers.map(([k,l,v])=>{const s=`<div class="seg sql ${k}" style="left:${pct(x)}%;width:${pct(v)}%" title="${esc(l)} ${n0(v)}">${pct(v)>9?esc(l)+' '+n0(v):''}</div>`;x+=v;return s}).join('');
+ const sqlEnd=x;
+ const q=D.quality, matched=q.correct_matches, flagged=q.correct_no_match, none=m.sent_to_ai-matched-flagged;
+ const aiSegs=`<div class="seg ai" style="left:${pct(sqlEnd)}%;width:${pct(matched)}%" title="Ergo matched ${matched}"></div><div class="seg ai flag" style="left:${pct(sqlEnd+matched)}%;width:${pct(flagged)}%" title="Flagged unbooked ${flagged}"></div>`;
+ const huLeft=pct(N-none);
+ $('#flow').innerHTML=`
+  <div class="strip s1"><div class="nm">SQL in DuckDB<small>${n0(m.sql_auto_matched)} lines, ${D.timings.sql_match_ms} ms, $0</small></div><div class="track">${sqlSegs}</div></div>
+  <div class="strip"><div class="nm">Amazon Ergo<small>${n0(m.sent_to_ai)} lines, ${usd(c.cost_usd_billed)}</small></div><div class="track">${aiSegs}<span class="out" style="right:calc(${100-pct(sqlEnd)}% + 10px)">${matched} matched, ${flagged} unbooked items flagged</span></div></div>
+  <div class="strip"><div class="nm">A person<small>${none} line</small></div><div class="track"><div class="seg hu" style="left:${huLeft}%;width:max(4px,${pct(none)}%)"></div><span class="out" style="right:calc(${100-huLeft}% + 10px)">Ergo ran out of reasoning budget and gave no answer, so nothing was guessed</span></div></div>
+  <div class="ticks"><span></span><div>${[0,500,1000,1500,2000,2500].map(v=>`<i style="left:${pct(v)}%">${n0(v)}</i>`).join('')}</div></div>`;
+
+ // cost
+ const b=D.baseline, every=b.projected_month_llm_cost_usd, mx=every;
+ $('#costbars').innerHTML=[
+  ['Data first','SQL, then Ergo on 302 lines',total,'var(--sky)'],
+  ['Every line to Ergo',n0(N)+' lines, projected',every,'var(--pink)']
+ ].map(([k,s,v,col])=>`<div class="br"><div class="k">${esc(k)}<small>${esc(s)}</small></div><div class="bk"><i style="width:${100*v/mx}%;--c:${col}"></i></div><div class="v">${usd(v)}</div></div>`).join('');
+ $('#costnote').textContent=`Time: ${D.timings.sql_match_ms} ms of SQL plus about ${Math.round(D.timings.ergo_wall_s/60)} minutes of Ergo, against about ${Math.round(b.projected_month_model_minutes_at_8_parallel)} minutes sending every line. Data-first total includes $${D.vectors_cost.toFixed(2)} of S3 Vectors and Titan embeddings.`;
+ const leftover=m.sent_to_ai/N, perLeft=c.cost_usd_billed/m.sent_to_ai, yr=252*1e6;
+ const yA=yr*leftover*perLeft, yB=yr*b.cost_per_line_usd;
+ $('#yearbars').innerHTML=[['Data first',yA,'var(--sky)'],['Every line to Ergo',yB,'var(--pink)']]
+  .map(([k,v,col])=>`<div class="br"><div class="k">${esc(k)}<small>per year</small></div><div class="bk"><i style="width:${100*v/yB}%;--c:${col}"></i></div><div class="v">${usd(v)}</div></div>`).join('')
+  +`<div class="big" style="margin-top:14px">${(yB/yA).toFixed(0)}×</div><p class="note">cheaper, for the same answers on the easy lines</p>`;
+ $('#loadtime').innerHTML=`<b>${D.timings.load_lake_s} s</b> to load the whole month from S3 Tables into DuckDB, then ${D.timings.sql_match_ms} ms to run all four rules.`;
+
+ // bake-off
+ $('#bake tbody').innerHTML=D.bakeoff.map(r=>`<tr class="${r.model==='ergo'?'win':''}"><td>${esc(MODEL[r.model]||r.model)}</td><td><div class="acc"><i style="width:${r.accuracy_pct}%"></i><span>${r.accuracy_pct}%</span></div></td><td class="r ${r.wrong_matches?'bad':''}">${r.wrong_matches}</td><td class="r hide-s">${r.missed_to_human}</td><td class="r">$${r.cost_usd.toFixed(2)}</td><td class="r hide-s">${r.median_latency_s.toFixed(1)} s</td></tr>`).join('');
+
+ // queue
+ const types=[...new Set(Q.map(d=>d.type))].sort((a,b)=>Q.filter(d=>d.type===b).length-Q.filter(d=>d.type===a).length);
+ let filt='all', term='', page=0, sel=Q.find(d=>d.type==='partial_settlement')?.id||Q[0].id;
+ const PER=12;
+ $('#chips').innerHTML=[['all','All '+Q.length],...types.map(k=>[k,(TYPE[k]||k)+' '+Q.filter(d=>d.type===k).length])].map(([k,l])=>`<button class="chip" type="button" data-k="${esc(k)}" aria-pressed="${k==='all'}">${esc(l)}</button>`).join('');
+ const rows=()=>Q.filter(d=>(filt==='all'||d.type===filt)&&(!term||(d.narr+' '+(d.e2e||'')+' '+d.amount+' '+d.id).toLowerCase().includes(term)));
+ function list(){
+  const r=rows(), pages=Math.max(1,Math.ceil(r.length/PER)); page=Math.min(page,pages-1);
+  $('#list').innerHTML=r.length?r.slice(page*PER,page*PER+PER).map(d=>`<button class="row" type="button" data-id="${esc(d.id)}" aria-current="${d.id===sel}"><span class="t">${esc(TYPE[d.type]||d.type)}${d.ok?'':' · <span class="bad">sent to a person</span>'}</span><span class="a">${esc(money(d.amount,d.ccy))}</span><span class="n">${esc(d.narr)}</span></button>`).join(''):'<p class="note" style="padding:12px 8px">No lines match that search.</p>';
+  $('#pinfo').textContent=r.length?`${page*PER+1}–${Math.min(r.length,page*PER+PER)} of ${r.length}`:'0 of 0';
+  $('#prev').disabled=page===0; $('#next').disabled=page>=pages-1;
+ }
+ function detail(){
+  const d=Q.find(x=>x.id===sel); if(!d)return;
+  const sum=d.proposed.reduce((a,e)=>a+e.amount,0);
+  const diff=d.proposed.length?d.amount-sum:null;
+  $('#det').innerHTML=`
+   <div class="lbl">Custodian statement line · ${esc(d.cust)} · ${esc(d.acct)}</div>
+   <div class="stmt"><span class="amt">${esc(money(d.amount,d.ccy))}</span>${esc(d.narr)}<br><span style="color:var(--dim)">value ${esc(d.date)} · ${esc(d.code)} · e2e ref ${esc(d.e2e||'none')}</span></div>
+   <div class="lbl">${d.proposed.length?`Ergo matched it to ${d.proposed.length>1?d.proposed.length+' ledger entries':'this ledger entry'}`:'Ergo matched it to nothing'}</div>
+   ${d.proposed.map(e=>`<div class="ent"><span>${esc(e.desc)}</span><span class="m">${esc(money(e.amount,d.ccy))}</span><span class="x">${esc(e.id)} · ${esc(e.type.replace(/_/g,' '))} · value ${esc(e.date)}${e.ref?' · ref '+esc(e.ref):''}</span></div>`).join('')}
+   ${diff!==null&&Math.abs(diff)>=0.005?`<div class="diff">Difference to explain: ${esc(money(diff,d.ccy))}</div>`:''}
+   <div class="lbl">Ergo's explanation</div>
+   <div class="why">${esc(d.why)}</div>
+   <div class="meta"><span class="verdict ${d.ok?'ok':'no'}">${d.ok?'Correct per answer key':'Sent to a person'}</span>${esc(TYPE[d.type]||d.type)}${d.conf!=null?' · confidence '+Number(d.conf).toFixed(2):''}</div>
+   <div class="meta">${n0(d.tokens)} tokens · $${d.cost.toFixed(4)} · ${(d.ms/1000).toFixed(1)} s</div>`;
+ }
+ $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filt=b.dataset.k;page=0;for(const c of document.querySelectorAll('.chip'))c.setAttribute('aria-pressed',c===b);list()});
+ $('#q').addEventListener('input',e=>{term=e.target.value.trim().toLowerCase();page=0;list()});
+ $('#list').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;sel=b.dataset.id;list();detail()});
+ $('#prev').addEventListener('click',()=>{page--;list()});
+ $('#next').addEventListener('click',()=>{page++;list()});
+ list();detail();
+}
+
+Promise.all([fetch('data.json').then(r=>r.json()),fetch('queue.json').then(r=>r.json())])
+ .then(([D,Q])=>render(D,Q))
+ .catch(err=>{$('#figs').innerHTML=`<div class="fig1"><span>Couldn't load the run data (${esc(err.message)}).</span></div>`});
+}
+</script>
+</body>
+</html>

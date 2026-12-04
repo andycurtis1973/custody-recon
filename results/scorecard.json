@@ -1,0 +1,87 @@
+{
+ "month": {
+  "statement_lines": 2640,
+  "sql_auto_matched": 2338,
+  "sent_to_ai": 302,
+  "ai_accepted": 301,
+  "ai_rejected": 1,
+  "resolved_pct": 100.0,
+  "left_for_humans": 1
+ },
+ "ai_quality": {
+  "ai_said_match": 289,
+  "correct_matches": 289,
+  "wrong_matches": 0,
+  "ai_said_no_match": 13,
+  "correct_no_match": 12,
+  "missed_matches": 1,
+  "match_precision_pct": 100.0
+ },
+ "by_break_type": [
+  {
+   "break_type": "fees_netted",
+   "n": 104,
+   "accepted": 104
+  },
+  {
+   "break_type": "withholding_tax",
+   "n": 96,
+   "accepted": 96
+  },
+  {
+   "break_type": "partial_settlement",
+   "n": 47,
+   "accepted": 47
+  },
+  {
+   "break_type": "rounding",
+   "n": 18,
+   "accepted": 18
+  },
+  {
+   "break_type": "exact_match",
+   "n": 14,
+   "accepted": 14
+  },
+  {
+   "break_type": "unbooked_cash_item",
+   "n": 12,
+   "accepted": 12
+  },
+  {
+   "break_type": "batched_payment",
+   "n": 10,
+   "accepted": 10
+  },
+  {
+   "break_type": null,
+   "n": 1,
+   "accepted": 0
+  }
+ ],
+ "by_confidence": [
+  {
+   "confidence": ">= 0.90",
+   "n": 299,
+   "accepted": 299
+  },
+  {
+   "confidence": "< 0.70",
+   "n": 1,
+   "accepted": 0
+  },
+  {
+   "confidence": "0.70-0.89",
+   "n": 2,
+   "accepted": 2
+  }
+ ],
+ "ai_cost": {
+  "calls": 302,
+  "input_tokens": 384644,
+  "output_tokens": 228472,
+  "cost_usd_billed": 1.2552,
+  "cost_usd_if_uncached": 1.1771,
+  "median_latency_s": 2.3
+ }
+}

@@ -1,0 +1,15 @@
+{
+ "timings": {
+  "load_lake_s": 0.81,
+  "sql_match_ms": 76,
+  "index_s": 12.7,
+  "ergo_wall_s": 111.8
+ },
+ "vectors_cost_usd": 0.01723,
+ "vector_usage": {
+  "embed_tokens": 18240,
+  "put_bytes": 1257472,
+  "queries": 302
+ },
+ "lines_sent_to_model": 302
+}

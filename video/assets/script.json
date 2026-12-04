@@ -1,0 +1,216 @@
+{
+  "segments": [
+    {
+      "name": "s0_title",
+      "kind": "static",
+      "dialogue": [
+        {
+          "speaker": "expert",
+          "text": "Here's a pattern that makes generative A.I. projects faster and a lot cheaper."
+        },
+        {
+          "speaker": "expert",
+          "text": "Get your data into storage and Duck D B first, and let plain sequel do most of the work."
+        },
+        {
+          "speaker": "expert",
+          "text": "To test it, I reconciled a month of custodian bank statements with S three Tables, Duck D B, and Amazon's new Ergo model."
+        }
+      ]
+    },
+    {
+      "name": "s1_problem",
+      "kind": "static",
+      "dialogue": [
+        {
+          "speaker": "expert",
+          "text": "Every day, a fund's custodian and its own books disagree about the cash."
+        },
+        {
+          "speaker": "expert",
+          "text": "Same money, different words. Fees netted out, withholding tax, partial settlements, mangled references."
+        },
+        {
+          "speaker": "expert",
+          "text": "This month had two thousand six hundred and forty statement lines."
+        },
+        {
+          "speaker": "expert",
+          "text": "The tempting move is to hand every one of them to a large language model."
+        }
+      ]
+    },
+    {
+      "name": "s2_architecture",
+      "kind": "static",
+      "dialogue": [
+        {
+          "speaker": "expert",
+          "text": "Instead, I put the data where sequel can reach it first."
+        },
+        {
+          "speaker": "expert",
+          "text": "Both sides of the reconciliation live in S three Tables, as Iceberg tables, one copy in an open format."
+        },
+        {
+          "speaker": "expert",
+          "text": "Duck D B runs right inside the Python process and loads the whole month in under a second."
+        },
+        {
+          "speaker": "expert",
+          "text": "There's no warehouse, no E.T.L., and no vector database to keep in sync."
+        }
+      ]
+    },
+    {
+      "name": "s3_sql",
+      "kind": "static",
+      "dialogue": [
+        {
+          "speaker": "expert",
+          "text": "Then four sequel rules, strictest first."
+        },
+        {
+          "speaker": "expert",
+          "text": "They matched eighty-nine percent of the month in seventy-six milliseconds, for zero dollars, with zero wrong matches."
+        },
+        {
+          "speaker": "expert",
+          "text": "On the first run, sequel made exactly one mistake. It matched a two hundred thousand dollar payment from one pension fund to a two hundred thousand dollar subscription from a different investor."
+        },
+        {
+          "speaker": "expert",
+          "text": "Round amounts collide. One guard rule later, it was zero."
+        }
+      ]
+    },
+    {
+      "name": "s4_ergo",
+      "kind": "static",
+      "dialogue": [
+        {
+          "speaker": "expert",
+          "text": "Only the three hundred and two lines sequel couldn't match go to the model."
+        },
+        {
+          "speaker": "expert",
+          "text": "S three Vectors finds the ledger entries they might belong to, and Amazon Ergo reasons through each one."
+        },
+        {
+          "speaker": "expert",
+          "text": "It matched two hundred and eighty-nine, including partial settlements and batched dividends, and flagged twelve custody fees that were never booked."
+        },
+        {
+          "speaker": "expert",
+          "text": "Zero wrong matches. The one line it couldn't finish went to a person, instead of being guessed."
+        }
+      ]
+    },
+    {
+      "name": "s5_example",
+      "kind": "static",
+      "dialogue": [
+        {
+          "speaker": "expert",
+          "text": "And it shows its arithmetic."
+        },
+        {
+          "speaker": "expert",
+          "text": "Here, two partial payments add up exactly to one trade on the books."
+        },
+        {
+          "speaker": "expert",
+          "text": "Every answer comes with the sum an analyst needs to sign off, whether it's a fee, a tax, or a split payment."
+        }
+      ]
+    },
+    {
+      "name": "s6_cost",
+      "kind": "static",
+      "dialogue": [
+        {
+          "speaker": "expert",
+          "text": "Now the cost. The data first approach spent about a dollar twenty-seven on the model for the whole month."
+        },
+        {
+          "speaker": "expert",
+          "text": "Sending every line to Ergo instead would cost about eleven dollars thirty, and to be fair, on the easy lines it was just as accurate."
+        },
+        {
+          "speaker": "expert",
+          "text": "So the win isn't that sequel is smarter. It's that sequel gets those answers for free, in milliseconds, in a form an auditor can read."
+        },
+        {
+          "speaker": "expert",
+          "text": "At a million lines a day, that's roughly a hundred and twenty thousand dollars a year, against about a million. Nine times cheaper."
+        }
+      ]
+    },
+    {
+      "name": "s7_easier",
+      "kind": "static",
+      "dialogue": [
+        {
+          "speaker": "expert",
+          "text": "It's also far less to build."
+        },
+        {
+          "speaker": "expert",
+          "text": "Three A.W.S. services, no servers, one copy of the data, and about seven hundred lines of Python."
+        },
+        {
+          "speaker": "expert",
+          "text": "Every decision is written back to the lake, so how often the A.I. is wrong is a single query."
+        },
+        {
+          "speaker": "expert",
+          "text": "One honest note: serverless warehouses now scale to zero, so at this size the infrastructure saving is cents. The real money is the model bill."
+        }
+      ]
+    },
+    {
+      "name": "s8_models",
+      "kind": "static",
+      "dialogue": [
+        {
+          "speaker": "expert",
+          "text": "Finally, which model? I ran the same hard lines through the Nova family as well."
+        },
+        {
+          "speaker": "expert",
+          "text": "The cheapest models skip the thinking, and it shows. Nova Micro made fifty-one wrong matches."
+        },
+        {
+          "speaker": "expert",
+          "text": "Ergo and Nova 2 Lite with reasoning both made zero."
+        },
+        {
+          "speaker": "expert",
+          "text": "On the hard lines, reasoning is exactly what you're paying for."
+        }
+      ]
+    },
+    {
+      "name": "s9_close",
+      "kind": "static",
+      "dialogue": [
+        {
+          "speaker": "expert",
+          "text": "So the lesson is simple. Data first, model last."
+        },
+        {
+          "speaker": "expert",
+          "text": "Get your data into storage and Duck D B, let sequel clear what it can, and send the model only what actually needs reasoning."
+        },
+        {
+          "speaker": "expert",
+          "text": "This demo used synthetic data with fictional custodians and funds, and real statements are messier."
+        },
+        {
+          "speaker": "expert",
+          "text": "But the pattern holds: most of your generative A.I. project is a join."
+        }
+      ]
+    }
+  ]
+}

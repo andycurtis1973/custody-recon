@@ -1,0 +1,17 @@
+{
+ "sampled_easy_lines": 100,
+ "correct": 100,
+ "wrong_matches": 0,
+ "missed": 0,
+ "avg_candidates": 12.0,
+ "cost_per_line_usd": 0.00428,
+ "cost_per_line_if_uncached_usd": 0.00388,
+ "projected_month_llm_cost_usd": 11.3,
+ "projected_month_model_minutes_at_8_parallel": 15.1,
+ "sql_on_same_lines": {
+  "correct": 100,
+  "wrong": 0,
+  "cost_usd": 0.0
+ },
+ "wrong_examples": []
+}
